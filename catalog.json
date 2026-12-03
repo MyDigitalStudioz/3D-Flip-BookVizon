@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "books": [
+    {
+      "id": "builtin",
+      "title": "Harlow's Accidental Journey",
+      "cover": "images/01-front.jpg",
+      "dataSource": "images/manifest.js#BOOK",
+      "order": 1,
+      "status": "published"
+    },
+    {
+      "id": "pippa",
+      "title": "Pippa and the Red Scarf",
+      "cover": "shelf/pippa/01.jpg",
+      "dataSource": "shelf/pippa",
+      "order": 2,
+      "status": "published"
+    },
+    {
+      "id": "lighthouse",
+      "title": "The Lighthouse Keeper's Cat",
+      "cover": "shelf/lighthouse/01.jpg",
+      "dataSource": "shelfPages:lighthouse",
+      "order": 3,
+      "status": "published"
+    },
+    {
+      "id": "bear",
+      "title": "Bramble's Long Nap",
+      "cover": "shelf/bear/01.jpg",
+      "dataSource": "shelfPages:bear",
+      "order": 4,
+      "status": "published"
+    },
+    {
+      "id": "owl",
+      "title": "Nixie the Snowy Owl",
+      "cover": "shelf/owl/01.jpg",
+      "dataSource": "shelfPages:owl",
+      "order": 5,
+      "status": "published"
+    },
+    {
+      "id": "harbor",
+      "title": "The Moon Harbor",
+      "cover": "shelf/harbor/01.jpg",
+      "dataSource": "shelfPages:harbor",
+      "order": 6,
+      "status": "published"
+    },
+    {
+      "id": "boat",
+      "title": "The Little Red Boat",
+      "cover": "shelf/boat/01.jpg",
+      "dataSource": "shelfPages:boat",
+      "order": 7,
+      "status": "published"
+    },
+    {
+      "id": "the-night-i-met-santa",
+      "title": "The Night I Met Santa",
+      "cover": "shelf/santa/01.jpg",
+      "dataSource": "santaPages",
+      "order": 8,
+      "status": "published"
+    }
+  ]
+}

@@ -13608,6 +13608,19 @@
       out.push("shelf/santa/36.jpg");
       return out;
     }
+    /* Library catalog. Membership and shelf order come from catalog.json.
+       Each published id selects the existing CATALOG entry, so page lists,
+       page text, covers, and edition status stay on those objects. A missing
+       or unreadable file falls back to the inline array. */
+    var shelfCatalogFile = null;
+    try {
+      var shelfCatalogReq = new XMLHttpRequest();
+      shelfCatalogReq.open("GET", "catalog.json", false);
+      shelfCatalogReq.send(null);
+      if ((shelfCatalogReq.status === 200 || shelfCatalogReq.status === 0) && shelfCatalogReq.responseText) {
+        shelfCatalogFile = JSON.parse(shelfCatalogReq.responseText);
+      }
+    } catch (err) {}
     var CATALOG = [
       { id: "builtin", title: BOOK.title, cover: BOOK.pages[0], source: "built-in", pages: null,
         text: [
@@ -13851,6 +13864,19 @@
     syncShelfBack();
     function shelfEntries() {
       var out = CATALOG.slice();
+      var rows = shelfCatalogFile && Array.isArray(shelfCatalogFile.books) ? shelfCatalogFile.books : null;
+      if (rows) {
+        var byId = {};
+        CATALOG.forEach(function (e) { byId[e.id] = e; });
+        var ordered = rows.slice().sort(function (a, b) { return (a.order | 0) - (b.order | 0); });
+        var seen = {};
+        out = [];
+        ordered.forEach(function (row) {
+          if (!row || row.status !== "published" || !byId[row.id] || seen[row.id]) return;
+          out.push(byId[row.id]);
+          seen[row.id] = 1;
+        });
+      }
       shelfImports.forEach(function (e) {
         out.push({ id: e.id, title: e.title, cover: e.cover, source: "import", pages: e.pages, info: e.info || null, aspect: e.aspect || null, text: e.texts || null, persisted: !!e.persisted, thumb: e.thumb || null, thumbSrc: e.thumbSrc || null, thumbV: (typeof e.thumbV === "number") ? e.thumbV : 0 });
       });
