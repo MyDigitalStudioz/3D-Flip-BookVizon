@@ -7088,6 +7088,7 @@
        replacement shows on the shelf before the book is reopened. */
     function resolveEffectiveCoverSrc(entry, cb) {
       if (!entry) { cb(null); return; }
+      if (entry.source === "link") { cb(entry.cover || null); return; }
       var cvSrc = coverSelectedSrc(entry.id);
       if (cvSrc) { cb(cvSrc); return; }
       if (entry.source === "import") { cb(entry.cover || (entry.pages && entry.pages[0]) || null); return; }
@@ -13621,6 +13622,23 @@
         shelfCatalogFile = JSON.parse(shelfCatalogReq.responseText);
       }
     } catch (err) {}
+    /* Channel file at the site root. Absent, or channel "stable",
+       keeps published catalog rows. Channel "full" also keeps
+       in-progress rows. This is a library flag, separate from
+       info.status / bookStatus(). */
+    var shelfChannelFile = null;
+    try {
+      var shelfChannelReq = new XMLHttpRequest();
+      shelfChannelReq.open("GET", "channel.json", false);
+      shelfChannelReq.send(null);
+      if ((shelfChannelReq.status === 200 || shelfChannelReq.status === 0) && shelfChannelReq.responseText) {
+        shelfChannelFile = JSON.parse(shelfChannelReq.responseText);
+      }
+    } catch (err) {}
+    function shelfChannelName() {
+      var ch = shelfChannelFile && shelfChannelFile.channel;
+      return ch === "full" ? "full" : "stable";
+    }
     var CATALOG = [
       { id: "builtin", title: BOOK.title, cover: BOOK.pages[0], source: "built-in", pages: null,
         text: [
@@ -13871,8 +13889,20 @@
         var ordered = rows.slice().sort(function (a, b) { return (a.order | 0) - (b.order | 0); });
         var seen = {};
         out = [];
+        var fullChannel = shelfChannelName() === "full";
         ordered.forEach(function (row) {
-          if (!row || row.status !== "published" || !byId[row.id] || seen[row.id]) return;
+          if (!row) return;
+          var published = row.status === "published";
+          var inProgress = row.status === "in-progress";
+          if (!published && !(fullChannel && inProgress)) return;
+          if (row.url) {
+            var linkId = row.id || ("link-" + (row.order | 0));
+            if (seen[linkId]) return;
+            seen[linkId] = 1;
+            out.push({ id: linkId, title: row.title || linkId, cover: row.cover || "", source: "link", url: row.url, pages: null, info: null });
+            return;
+          }
+          if (!row.id || seen[row.id] || !byId[row.id]) return;
           out.push(byId[row.id]);
           seen[row.id] = 1;
         });
@@ -15421,6 +15451,7 @@
       processCoverImage(f, asp, function (src) { if (src) addCoverVersion(id, src); });
     });
     function sourceLabel(src, entry) {
+      if (src === "link") return "Opens on its own site";
       if (src === "built-in") return "Built-in";
       if (src === "import") return (entry && entry.persisted) ? "Imported — saved on this device" : "Imported — this visit";
       return "Shelf book";
@@ -15906,6 +15937,13 @@
       } finally { bookTeardownBusy = false; }
     }
     function openShelfBook(id) {
+      var shelfNow = shelfEntries(), li;
+      for (li = 0; li < shelfNow.length; li++) {
+        if (shelfNow[li] && shelfNow[li].id === id && shelfNow[li].url) {
+          window.location.assign(shelfNow[li].url);
+          return;
+        }
+      }
       /* Round 1 teardown FIRST (closeAllBookOverlays, above): a
          switch fully exits the outgoing book's Arrange, cancels
          any in-progress page-text edit and closes its panel (the
