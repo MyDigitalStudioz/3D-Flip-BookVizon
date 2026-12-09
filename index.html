@@ -13588,22 +13588,21 @@
       for (var i = 1; i <= n; i++) out.push("shelf/" + slug + "/" + pad2(i) + ".jpg");
       return out;
     }
-    /* Santa's page list (v13.63): the book's art was painted as wide
-       SPREAD images and split into square halves for the reader —
-       each consecutive file pair (03,04), (05,06), … is ONE painting
-       (the floor, walls and figures run unbroken across the seam).
-       The generic pairing (cover, then (02,03), (04,05), …) is offset
-       by one page against those paintings, so every spread showed
-       the right half of one painting beside the left half of the
-       next. The list below restores the paintings: an endpaper page
-       (00, the book's solid dark-red endpaper, same art as 02) sits
-       right after the cover so the halves pair off (03,04), (05,06),
-       … (33,34) exactly as painted, and the solid inside-back
-       endpaper (35, pixel-identical to 02) steps aside so the count
-       stays even at 36 with the back cover (36) last, alone. The
-       book's text list in the catalog entry is shifted to match. */
+    /* Santa's page list (rebuilt from the Aug 3 print masters, 2026-12-08).
+       shelf/santa/01..36 are the print book: 01 = front cover (cover
+       panel of TNIMS-Cover-FINAL.pdf), 02..35 = interior PDF pages 1..34
+       (file NN = PDF page NN-1, full 630 pt page incl. bleed), 36 = back
+       cover. All 1600x1600. The painted spreads pair as (03,04), (05,06),
+       ... (33,34) = PDF (2,3) ... (32,33); the reader pairs a book as
+       cover alone, then (1,2), (3,4)... so a solid dark-red page has to
+       follow the cover to stand in for the print book's inside front
+       cover, or every painting splits across two spreads. 35.jpg (PDF
+       page 34, solid red) is that stand-in, then 02 (the red flyleaf,
+       PDF page 1), then 03.. 34 in order, back cover last. Every file
+       named here exists; there is no 00. The text list in the catalog
+       entry is indexed by this list. */
     function santaPages() {
-      var out = ["shelf/santa/01.jpg", "shelf/santa/00.jpg"];
+      var out = ["shelf/santa/01.jpg", "shelf/santa/35.jpg"];
       for (var i = 2; i <= 34; i++) out.push("shelf/santa/" + pad2(i) + ".jpg");
       out.push("shelf/santa/36.jpg");
       return out;
